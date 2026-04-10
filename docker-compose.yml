@@ -1,0 +1,65 @@
+services:
+  api:
+    build:
+      context: ./Tendanz-challenge-api
+      dockerfile: Dockerfile
+    container_name: api
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - DATABASE_URL=postgresql://user:root@postgres:5432/tendanz
+    depends_on:
+      - postgres
+
+  front-client:
+    build:
+      context: ./Tendanz-challenge-front-client
+      dockerfile: Dockerfile
+    container_name: front_client
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+    env_file:
+      - ./Tendanz-challenge-front-client/.env
+    depends_on:
+      - api
+
+  admin:
+    build:
+      context: ./tendanz-challenge-admin
+      dockerfile: Dockerfile
+    container_name: admin
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+    depends_on:
+      - api
+
+  postgres:
+    image: postgres:15
+    container_name: postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: tendanz
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    ports:
+      - "5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
